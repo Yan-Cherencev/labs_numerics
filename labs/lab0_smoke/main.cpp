@@ -34,7 +34,9 @@ std::vector<contour_segment> build_contours(const test_function& tf,double a, do
 	double c, double d,	int grid_n = 110, int num_levels = 22) {
 
 	std::vector<contour_segment> segments;
-	if (a >= b || c >= d || grid_n < 2) return segments;
+	if (a >= b || c >= d || grid_n < 2){
+		return segments;
+	}
 
 	std::vector<double> vals(grid_n * grid_n);
 	double f_min = tf.eval(a, c);
@@ -143,9 +145,13 @@ void draw_path(const char* name, const descent_result& res, ImVec4 color) {
 }
 
 int main() {
+
 	sf::RenderWindow window(sf::VideoMode(1280, 720), "2D Min");
 	window.setFramerateLimit(60);
-	if (!ImGui::SFML::Init(window)) return 1;
+
+	if (!ImGui::SFML::Init(window)){
+		return 1;
+	}
 	ImPlot::CreateContext();
 
 	const std::vector<test_function> funcs = get_test_functions();
@@ -221,15 +227,16 @@ int main() {
 					static_cast<float>(e.size.width), static_cast<float>(e.size.height))));
 			}
 		}
-		if (!window.isOpen()) break;
+		if (!window.isOpen()){
+			break;
+		}
 
 		ImGui::SFML::Update(window, clock.restart());
 
 		// ------------------------------------- GIU
 		ImGui::SetNextWindowPos(ImVec2(0, 0));
 		ImGui::SetNextWindowSize(ImVec2(panel_w, static_cast<float>(window.getSize().y)));
-		ImGui::Begin("Controls", nullptr,
-			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+		ImGui::Begin("Controls", nullptr,ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
 
 		if (ImGui::BeginCombo("Function", funcs[func_idx].name.c_str())) {
 			for (int i = 0; i < static_cast<int>(funcs.size()); ++i) {
@@ -250,7 +257,7 @@ int main() {
 		ImGui::TextWrapped("f(x,y) = %s", funcs[func_idx].formula.c_str());
 		ImGui::Separator();
 
-		const char* methods[] = { "Coordinate descent", "Steepest descent", "Compare both" };
+		const char* methods[] = { "Coordinate descent", "Steepest descent", "Both" };
 		if (ImGui::Combo("Method", &method_idx, methods, 3)) {
 			recompute_paths();
 		}
@@ -314,10 +321,8 @@ int main() {
 
 		// -------------------- Красивые картинки и пути
 		ImGui::SetNextWindowPos(ImVec2(panel_w, 0));
-		ImGui::SetNextWindowSize(ImVec2(static_cast<float>(window.getSize().x) - panel_w,
-			static_cast<float>(window.getSize().y)));
-		ImGui::Begin("Contour Plot", nullptr,
-			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+		ImGui::SetNextWindowSize(ImVec2(static_cast<float>(window.getSize().x) - panel_w, static_cast<float>(window.getSize().y)));
+		ImGui::Begin("Contour Plot", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
 			ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar);
 
 		if (ImPlot::BeginPlot(funcs[func_idx].name.c_str(), ImVec2(-1, -1), ImPlotFlags_Equal)) {
@@ -337,7 +342,7 @@ int main() {
 			}
 			ImPlot::PopPlotClipRect();
 
-			// Пути спуска
+			// Пути
 			if (ui_error.empty()) {
 				if (method_idx == 0 || method_idx == 2) {
 					draw_path("Coordinate", res_coord, ImVec4(0.2f, 0.9f, 0.4f, 1.0f));

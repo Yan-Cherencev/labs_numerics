@@ -23,7 +23,7 @@ find_package(Eigen3 CONFIG REQUIRED)
 function(add_lab name)
   set(dir "${CMAKE_SOURCE_DIR}/${name}")
   file(GLOB srcs CONFIGURE_DEPENDS "${dir}/*.cpp" "${dir}/*.h")
-  add_executable(${name} ${srcs} "lab0_smoke/optimisation.h" "lab0_smoke/test_functions.h")
+  add_executable(${name} ${srcs} "lab0_smoke/optimisation.h" "lab0_smoke/test_functions.h" "lab3_integrals/runge_kutta.h" "lab3_integrals/test.h")
 
   target_include_directories(${name} PRIVATE "${CMAKE_SOURCE_DIR}/common")
   target_compile_definitions(${name} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN LAB_DIR="${dir}")
